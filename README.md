@@ -1,4 +1,4 @@
-# SFU CMPT 340 Project Template -- Replace with project title
+# SFU CMPT 340 Heart Sound Abnormality Classifier - HSAC
 This repository is a template for your CMPT 340 course project.
 Replace the title with your project title, and **add a snappy acronym that people remember (mnemonic)**.
 
