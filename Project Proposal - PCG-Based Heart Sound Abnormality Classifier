@@ -1,0 +1,69 @@
+# CMPT 340 Project Proposal: PCG-Based Heart Sound Abnormality Classifier
+
+## 1. Main Goal
+The project aims to develop an automated classification system to distinguish normal heart sounds from pathological murmurs using signal processing and machine learning.
+
+---
+
+## 2. Why We Chose This Project
+* **Medical Impact:** Heart diseases are a leading cause of death globally; contributing to automated detection tools supports critical advancements in the medical field.
+* **Clinical Utility:** Computer-aided diagnostics (CAD) enhance a physician's ability to notice and treat heart diseases early.
+* **Applied Learning:** This project requires applying signal processing fundamentals to a real-world problem through an end-to-end program rather than an isolated assignment.
+
+---
+
+## 3. Dataset
+**Primary Dataset:** [PhysioNet/Computing in Cardiology Challenge 2016](https://moody-challenge.physionet.org/2016/) (Classification of Normal/Abnormal Heart Sound Recordings).
+
+---
+
+## 4. Key References
+1. **PhysioNet 2016 Challenge Paper:** [Classification of Normal/Abnormal Heart Sound Recordings](https://moody-challenge.physionet.org/2016/papers/challenge2016.pdf)
+2. **Attention-Based CNNs:** [Heart sound classification based on convolutional neural network with convolutional block attention module](https://www.frontiersin.org/journals/physiology/articles/10.3389/fphys.2025.1596150/full)
+3. **Reference Implementation:** [Heart Sound Classification (Colab/PhysioNet 2016)](https://github.com/18D070001/Heart_sound_classification)
+4. **Spectrogram Analysis:** [Classifying Heart-Sound Signals Based on CNN Trained on MelSpectrum and Log-MelSpectrum Features](https://pmc.ncbi.nlm.nih.gov/articles/PMC10294824/)
+5. **CinC GitHub:** [Heart Sound Classification CinC Repository](https://github.com/prasadm0re/Heart-Sound-Classification-CinC)
+
+---
+
+## 5. Methods / Techniques
+* **Signal Processing Pipeline:** Preprocessing via **Butterworth band-pass filters**, amplitude normalization, and feature extraction using **Spectrograms** or **Mel-Frequency Cepstral Coefficients (MFCCs)**.
+* **Convolutional Neural Network (CNN):** Training 2D CNNs on spectrogram images to identify visual patterns associated with specific cardiac murmurs.
+* **Alternative Approaches:** Exploring **Support Vector Machines (SVMs)** or **Random Forests** using discrete extracted features for baseline comparison.
+
+---
+
+## 6. Anticipated Results and Presentation
+
+### 6.1 Planned Result Artifacts
+* **Trained Classifier:** A model capable of categorizing PCG files as "Normal" or "Abnormal."
+* **Performance Metrics Suite:** Evaluation via Confusion Matrix, Accuracy, F1-Score, and AUC-ROC curves.
+* **Signal Visualization Panels:** Comparative displays of raw vs. filtered waveforms to demonstrate noise removal.
+* **2D Diagnostic Spectrograms:** Time-frequency maps highlighting pathological patterns like valve prolapse.
+
+### 6.2 Mock Quantitative Results (Illustrative Only)
+
+**Table 1: Heart Sound Classification Performance**
+
+| Metric | Target Behavior | Value (Example) |
+| :--- | :--- | :--- |
+| **Model Accuracy** | High overall correctness | 94.5% |
+| **Sensitivity (Recall)** | Capture all pathological cases | 92.0% |
+| **Specificity** | Correctly identify healthy subjects | 96.0% |
+| **F1-Score** | Balance precision and recall | 0.93 |
+| **AUC-ROC** | High discriminative power | 0.97 |
+
+**Table 2: Confusion Matrix for Binary Classification**
+
+| | Predicted: Normal | Predicted: Abnormal |
+| :--- | :--- | :--- |
+| **Actual: Normal** | 480 (True Negative) | 20 (False Positive) |
+| **Actual: Abnormal** | 35 (False Negative) | 465 (True Positive) |
+
+---
+
+## Limitations
+* **Data Variability:** Recordings vary in quality and equipment, making universal standardization difficult.
+* **Environmental Noise:** Signal processing may struggle with ambient hospital noises (talking, equipment).
+* **Safety & Scope:** This is a support tool, not a replacement for a cardiologist; false negatives remain a critical concern.
+* **Domain Limitation:** Results are specific to the provided dataset and may not generalize to other scanners or institutions without further adaptation.
