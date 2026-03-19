@@ -13,7 +13,14 @@ The project aims to develop an automated classification system to distinguish no
 ---
 
 ## 3. Dataset
-**Primary Dataset:** [PhysioNet/Computing in Cardiology Challenge 2016](https://moody-challenge.physionet.org/2016/) (Classification of Normal/Abnormal Heart Sound Recordings).
+**Primary Dataset:** [PhysioNet/Computing in Cardiology Challenge 2016 (CinC)](https://archive.physionet.org/challenge/2016/)
+
+- **Number of samples:** ~3,126 recordings in the released training data (with additional private held-out test data).
+- **Classes / annotations:** `Normal`, `Abnormal`, and some `Unsure` labels for ambiguous recordings.
+- **Dimensionality:** 1D time-series audio signals (single-channel PCG waveforms).
+- **Modality:** Phonocardiogram (PCG) heart sound recordings in `.wav` format.
+- **Sampling details:** 2000 Hz sampling frequency.
+- **What is measured:** Heart sounds captured from chest auscultation points (mitral, tricuspid, aortic, and pulmonic areas).
 
 ---
 
@@ -67,3 +74,4 @@ The project aims to develop an automated classification system to distinguish no
 * **Environmental Noise:** Signal processing may struggle with ambient hospital noises (talking, equipment).
 * **Safety & Scope:** This is a support tool, not a replacement for a cardiologist; false negatives remain a critical concern.
 * **Domain Limitation:** Results are specific to the provided dataset and may not generalize to other scanners or institutions without further adaptation.
+

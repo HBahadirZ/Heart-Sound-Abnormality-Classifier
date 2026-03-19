@@ -1,97 +1,72 @@
-# SFU CMPT 340 Heart Sound Abnormality Classifier - HSAC
-This repository is a template for your CMPT 340 course project.
-Replace the title with your project title, and **add a snappy acronym that people remember (mnemonic)**.
+# CMPT 340 Project: PCG-Based Heart Sound Abnormality Classifier
 
-Add a 1-2 line summary of your project here.
+This project develops an automated classifier to distinguish normal heart sounds from pathological murmurs using phonocardiogram (PCG) recordings, signal processing, and machine learning.
 
-## Important Links
+## Main Goal
 
-| [Timesheet](https://1sfu-my.sharepoint.com/:x:/g/personal/hamarneh_sfu_ca/IQAf5ZyAdCZVR5Qvt-N6tot6Aaj4Z_sQsbVnc014Ll7MzPs) | [Slack channel](https://app.slack.com/client/T0A6GEB0UGP/C0A9M1X467N) | [Project report](https://www.overleaf.com/project/69a21e4f67f9d59317cd539f) |
-|-----------|---------------|-------------------------|
+Build a reliable binary classification pipeline that identifies whether heart sound recordings are **Normal** or **Abnormal**.
 
+## Why We Chose This Project
 
-- Timesheet: Link your timesheet (pinned in your project's Slack channel) where you track per student the time and tasks completed/participated for this project/
-- Slack channel: Link your private Slack project channel.
-- Project report: Link your Overleaf project report document.
+- **Medical impact:** Heart disease remains a major global health concern, and earlier detection can improve outcomes.
+- **Clinical utility:** Computer-aided diagnostics can support physicians in screening and decision making.
+- **Applied learning:** The project connects CMPT 340 signal processing concepts to a practical end-to-end system.
 
+## Dataset
 
-## Video/demo/GIF
-Record a short video (1:40 - 2 minutes maximum) or gif or a simple screen recording or even using PowerPoint with audio or with text, showcasing your work.
+- **Primary dataset:** [PhysioNet/Computing in Cardiology Challenge 2016 (CinC)](https://archive.physionet.org/challenge/2016/)
+- **Number of samples:** ~3,126 recordings in the released training set, plus private held-out test recordings.
+- **Classes/annotations:** `Normal`, `Abnormal`, and `Unsure` for ambiguous cases.
+- **Dimensionality:** 1D single-channel time-series data.
+- **Modality and format:** PCG (heart sound) recordings stored as `.wav` audio.
+- **Sampling rate:** 2000 Hz.
+- **What is measured:** Heart sounds from chest auscultation at mitral, tricuspid, aortic, and pulmonic positions.
 
+## Methods and Techniques
 
-## Table of Contents
-1. [Demo](#demo)
+- **Signal preprocessing:** Butterworth band-pass filtering and amplitude normalization.
+- **Feature extraction:** Spectrograms and Mel-Frequency Cepstral Coefficients (MFCCs).
+- **Modeling:** 2D CNNs trained on time-frequency representations.
+- **Baselines:** SVM and Random Forest for comparison against CNN performance.
 
-2. [Installation](#installation)
+## Key References
 
-3. [Reproducing this project](#repro)
+1. [PhysioNet 2016 Challenge Paper](https://moody-challenge.physionet.org/2016/papers/challenge2016.pdf)
+2. [Attention-Based CNNs for Heart Sound Classification](https://www.frontiersin.org/journals/physiology/articles/10.3389/fphys.2025.1596150/full)
+3. [Reference Implementation (Colab/PhysioNet 2016)](https://github.com/18D070001/Heart_sound_classification)
+4. [Spectrogram-Based Heart Sound Signal Classification](https://pmc.ncbi.nlm.nih.gov/articles/PMC10294824/)
+5. [CinC Heart Sound Classification Repository](https://github.com/prasadm0re/Heart-Sound-Classification-CinC)
 
-4. [Guidance](#guide)
+## Anticipated Results
 
+### Planned Artifacts
 
-<a name="demo"></a>
-## 1. Example demo
+- Trained classifier for **Normal** vs **Abnormal** PCG recordings.
+- Performance report with confusion matrix, accuracy, F1-score, sensitivity, specificity, and AUC-ROC.
+- Visual comparisons of raw vs filtered waveforms.
+- Diagnostic spectrograms highlighting characteristic pathological patterns.
 
-A minimal example to showcase your work
+### Mock Quantitative Results (Illustrative)
 
-```python
-from amazing import amazingexample
-imgs = amazingexample.demo()
-for img in imgs:
-    view(img)
-```
+| Metric | Target Behavior | Example Value |
+| :--- | :--- | :--- |
+| Model Accuracy | High overall correctness | 94.5% |
+| Sensitivity (Recall) | Capture pathological cases | 92.0% |
+| Specificity | Correctly identify healthy subjects | 96.0% |
+| F1-Score | Balance precision and recall | 0.93 |
+| AUC-ROC | High discriminative power | 0.97 |
 
-### What to find where
+### Example Confusion Matrix (Illustrative)
 
-Explain briefly what files are found where
+| | Predicted: Normal | Predicted: Abnormal |
+| :--- | :--- | :--- |
+| Actual: Normal | 480 (True Negative) | 20 (False Positive) |
+| Actual: Abnormal | 35 (False Negative) | 465 (True Positive) |
 
-```bash
-repository
-├── src                          ## source code of the package itself
-├── scripts                      ## scripts, if needed
-├── docs                         ## If needed, documentation   
-├── README.md                    ## You are here
-├── requirements.yml             ## If you use conda
-```
+## Limitations
 
-<a name="installation"></a>
-
-## 2. Installation
-
-Provide sufficient instructions to reproduce and install your project. 
-Provide _exact_ versions, test on CSIL or reference workstations.
-
-```bash
-git clone $THISREPO
-cd $THISREPO
-conda env create -f requirements.yml
-conda activate amazing
-```
-
-<a name="repro"></a>
-## 3. Reproduction
-Demonstrate how your work can be reproduced, e.g. the results in your report.
-```bash
-mkdir tmp && cd tmp
-wget https://yourstorageisourbusiness.com/dataset.zip
-unzip dataset.zip
-conda activate amazing
-python evaluate.py --epochs=10 --data=/in/put/dir
-```
-Data can be found at ...
-Output will be saved in ...
-
-<a name="guide"></a>
-## 4. Guidance
-
-- Use [git](https://git-scm.com/book/en/v2)
-    - Do NOT use history re-editing (rebase)
-    - Commit messages should be informative:
-        - No: 'this should fix it', 'bump' commit messages
-        - Yes: 'Resolve invalid API call in updating X'
-    - Do NOT include IDE folders (.idea), or hidden files. Update your .gitignore where needed.
-    - Do NOT use the repository to upload data
-- Use [VSCode](https://code.visualstudio.com/) or a similarly powerful IDE
-- Use [Copilot for free](https://dev.to/twizelissa/how-to-enable-github-copilot-for-free-as-student-4kal)
-- Sign up for [GitHub Education](https://education.github.com/) 
+- **Data variability:** Recording quality and acquisition equipment differ across samples.
+- **Environmental noise:** Hospital and ambient sounds can reduce preprocessing effectiveness.
+- **Safety scope:** This is a decision-support tool, not a replacement for a cardiologist.
+- **Generalization risk:** Performance may not transfer to unseen institutions/devices without adaptation.
 
