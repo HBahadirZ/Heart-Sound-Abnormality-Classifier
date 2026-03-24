@@ -1,6 +1,6 @@
-- numpy
-- scikit-learn
-- joblib
-- librosa
-- torch
-- torchvision
+numpy
+scikit-learn
+joblib
+librosa
+torch
+torchvision
