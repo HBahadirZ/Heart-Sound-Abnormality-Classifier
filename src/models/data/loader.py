@@ -1,35 +1,23 @@
-'''
-The purpose of this loader is to generate random placeholder data that simulates
-the output of Mastaan and Garrett's preprocessing pipeline.
+"""
+Load extracted features from ``outputs/features/`` for modelling.
 
-Replace random() calls with load() once real features arrive.
+Prefer importing ``load_features`` from ``src.loader`` directly; this module is a thin alias
+so older paths keep working.
+"""
 
-Expected data format:
-- MFCCs:        (N_samples, 40, 313_time_frames) float32: for SVM / Random Forest
-- Spectrograms: (N_samples, 1_channel, 128_mel_frequency, 313_time_frames) float32: for CNN, normalized to [0, 1]
-- Labels:       (N_samples,) int8: 0 = Normal, 1 = Abnormal (Unsure excluded)
-'''
-from numpy import random, float32, int8, load
-from sklearn.model_selection import train_test_split
+from __future__ import annotations
 
-def load_features(mode="mfcc", n_samples=200, random_state=42):
-    # Mode: "mfcc" for SVM/RF, "spectrogram" for CNN
-    
-    random.seed(random_state)
+import numpy as np
 
-    if mode == "mfcc":
-        # Shape: (N, 40, T): 40 coefficients, 313 time frames
-        X = random.randn(n_samples, 40, 313).astype(float32)
 
-    elif mode == "spectrogram":
-        # Shape: (N, 1, 128, T): single channel, 128 mel bins
-        X = random.rand(n_samples, 1, 128, 313).astype(float32)
+def load_features_array(feature_dir: str = "outputs/features"):
+    """Return (log_mel_or_spectrogram, mfcc, labels) as NumPy arrays."""
+    from src.loader import load_features
 
-    # Labels: 0 = Normal, 1 = Abnormal
-    y = random.randint(0, 2, size=(n_samples,)).astype(int8)
+    return load_features(feature_dir)
 
-    X_train, X_val, y_train, y_val = train_test_split(
-        X, y, test_size=0.2, stratify=y, random_state=random_state
-    )
 
-    return X_train, X_val, y_train, y_val
+def load_mel_labels(feature_dir: str = "outputs/features") -> tuple[np.ndarray, np.ndarray]:
+    """Convenience for CNN / mel-only experiments."""
+    mel, _, y = load_features_array(feature_dir)
+    return mel, y

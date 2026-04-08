@@ -18,16 +18,17 @@ def fix_length(arr):
 def extract_features():
     """
     Outputs (saved to outputs/features/):
-      mfccs.npy      – (N, 40, 313)    float32  for SVM / Random Forest
-      spectrograms.npy – (N, 1, 128, 313) float32  for CNN, normalised [0, 1]
-      labels.npy     – (N,)            int8     1 = Normal, -1 = Abnormal, 0 = Unsure
+      mfccs.npy         – (N, 40, 313)    float32  for SVM / Random Forest
+      spectrograms.npy  – (N, 1, 128, 313) float32  for CNN / sklearn (log-mel)
+      labels.npy        – (N,)            int8     1 = Normal, -1 = Abnormal, 0 = Unsure
+      record_ids.npy    – (N,)            str      recording stem (same row order)
     """
     os.makedirs(f"{OUTPUT_DIR}/features", exist_ok=True)
 
     label_lookup = dl.load_all_labels()
     wav_files    = dl.discover_wav_files(dl.DATASET_ROOT)
 
-    spectrograms, mfccs, labels = [], [], []
+    spectrograms, mfccs, labels, record_ids = [], [], [], []
 
     for wav_path in sorted(wav_files):
         label = label_lookup.get(wav_path.stem)
@@ -54,10 +55,12 @@ def extract_features():
         spectrograms.append(log_mel)
         mfccs.append(mfcc)
         labels.append(LABEL_INT[label])
+        record_ids.append(wav_path.stem)
 
     np.save(f"{OUTPUT_DIR}/features/spectrograms.npy", np.array(spectrograms, dtype=np.float32))
     np.save(f"{OUTPUT_DIR}/features/mfccs.npy",        np.array(mfccs,        dtype=np.float32))
     np.save(f"{OUTPUT_DIR}/features/labels.npy",       np.array(labels,       dtype=np.int8))
+    np.save(f"{OUTPUT_DIR}/features/record_ids.npy",   np.array(record_ids,   dtype=object))
 
     print(f"Saved {len(labels)} samples: {labels.count(1)} normal, {labels.count(-1)} abnormal, {labels.count(0)} unsure")
 

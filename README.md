@@ -46,7 +46,7 @@ Build a reliable binary classification pipeline that identifies whether heart so
 
 ## Dataset
 
-- **Primary dataset:** [PhysioNet/Computing in Cardiology Challenge 2016 (CinC)](https://archive.physionet.org/challenge/2016/)
+- **Primary dataset:** [PhysioNet/CinC Challenge 2016 training sets (PhysioBank archive)](https://archive.physionet.org/physiobank/database/challenge/2016/)
 - **Number of samples:** ~3,126 recordings in the released training set, plus private held-out test recordings.
 - **Classes/annotations:** `Normal`, `Abnormal`, and `Unsure` for ambiguous cases.
 - **Dimensionality:** 1D single-channel time-series data.
@@ -153,9 +153,12 @@ pip install -r requirements.yml
 
 ### Getting the data
 
-1. Download the PhysioNet/CinC 2016 training sets from:
-   https://physionet.org/content/challenge-2016/1.0.0/
-2. Extract and place the folders directly under `data/` so the layout looks like:
+1. Open the **PhysioBank archive index** for the 2016 challenge training data:
+   [https://archive.physionet.org/physiobank/database/challenge/2016/](https://archive.physionet.org/physiobank/database/challenge/2016/)
+2. Either:
+   - Download **`training.zip`** (full training archive listed on that page) and unzip it, **or**
+   - Download the contents of each of **`training-a/` … `training-f/`** from the same index (folders are linked on that page).
+3. Place the six split folders directly under `data/` so the layout looks like:
 
 ```
 data/
@@ -166,6 +169,8 @@ data/
   training-e/   REFERENCE.csv   e00001.wav …
   training-f/   REFERENCE.csv   f0001.wav …
 ```
+
+If `training.zip` unpacks into a single subdirectory, move the `training-*` folders so they sit **directly** under `data/` as above.
 
 > **Do not commit the raw data.** It is already excluded by `.gitignore`.
 
@@ -181,6 +186,27 @@ This runs two stages:
 - **Stage 2** – extracts log-mel spectrograms `(N, 1, 128, 313)` and MFCCs `(N, 40, 313)` and saves them to `outputs/features/`
 
 Output will be saved in `outputs/`.
+
+### Final results (proposal-aligned)
+
+After `outputs/features/` exists, you can reproduce **baselines, CNN, metrics plots, Overleaf snippets, and proposal figures** in one shot:
+
+```bash
+python scripts/run_full_pipeline.py
+```
+
+Or step by step:
+
+```bash
+python scripts/run_final_kfold_writeup.py    # RF/SVM × mel/MFCC, 5-fold; writes outputs/eval/kfold5_* and outputs/eval/writeup/
+python scripts/train_cnn_kfold.py            # CNN 5-fold on log-mel; checkpoints in outputs/eval/kfold5_cnn_mel/
+python scripts/finalize_writeup.py           # Merges CNN row → cv_baselines_table_full.tex + paragraph_full
+python scripts/generate_proposal_figures.py # Raw vs filtered waveforms + spectrograms → outputs/figures/
+```
+
+**Trained models:** fold checkpoints `outputs/eval/kfold5_cnn_mel/cnn_fold*.pt`. **Numbers for the report:** `outputs/eval/writeup/cv_baselines_table_full.tex` (or `cv_baselines_summary_full.json`). **Qualitative figures:** `outputs/figures/proposal_raw_vs_filtered.png`, `proposal_spectrograms.png`.
+
+Use GPU if available (PyTorch picks CUDA automatically for the CNN step). SVM on full mel features can be slow on CPU; reduce `--k` only for debugging.
 
 <a name="guide"></a>
 
