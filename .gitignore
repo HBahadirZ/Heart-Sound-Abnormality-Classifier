@@ -162,7 +162,9 @@ cython_debug/
 
 # Raw audio and WFDB signal files
 data/training-*
+data/validation
 
 # Generated pipeline outputs
 data/manifest.csv
 outputs/
+outputs.zip

@@ -154,7 +154,7 @@ pip install -r requirements.yml
 ### Getting the data
 
 1. Open the **PhysioBank archive index** for the 2016 challenge training data:
-   [https://archive.physionet.org/physiobank/database/challenge/2016/](https://archive.physionet.org/physiobank/database/challenge/2016/)
+   [https://archive.physionet.org/physiobank/database/challenge/2016/
 2. Either:
    - Download **`training.zip`** (full training archive listed on that page) and unzip it, **or**
    - Download the contents of each of **`training-a/` … `training-f/`** from the same index (folders are linked on that page).
@@ -172,7 +172,6 @@ data/
 
 If `training.zip` unpacks into a single subdirectory, move the `training-*` folders so they sit **directly** under `data/` as above.
 
-> **Do not commit the raw data.** It is already excluded by `.gitignore`.
 
 ### Running the pipeline
 
