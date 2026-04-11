@@ -116,4 +116,3 @@ The project proposal (Section 6) specified the following deliverables. Status of
 - [ ] Overleaf report updated with final results from `cv_baselines_table_full.tex`
 - [ ] Timesheet is up to date
 - [ ] Video/demo recorded (1:40–2:00 minutes max)
-- [ ] README video/demo section filled in

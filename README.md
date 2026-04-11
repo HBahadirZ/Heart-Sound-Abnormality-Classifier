@@ -7,13 +7,6 @@ This project develops an automated classifier to distinguish normal heart sounds
 | [Timesheet](https://1sfu-my.sharepoint.com/:x:/g/personal/hamarneh_sfu_ca/IQAf5ZyAdCZVR5Qvt-N6tot6Aaj4Z_sQsbVnc014Ll7MzPs) | [Slack channel](https://app.slack.com/client/T0A6GEB0UGP/C0A9M1X467N) | [Project report](https://www.overleaf.com/project/69a21e4f67f9d59317cd539f) |
 | -------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------- | --------------------------------------------------------------------------- |
 
-- Timesheet: Link your timesheet (pinned in your project's Slack channel) where you track per student the time and tasks completed/participated for this project/
-- Slack channel: Link your private Slack project channel.
-- Project report: Link your Overleaf project report document.
-
-## Video/demo/GIF
-
-Record a short video (1:40 - 2 minutes maximum) or gif or a simple screen recording or even using PowerPoint with audio or with text, showcasing your work.
 
 ## Table of Contents
 
@@ -22,11 +15,12 @@ Record a short video (1:40 - 2 minutes maximum) or gif or a simple screen record
 3. [Dataset](#dataset)
 4. [Methods and techniques](#methods-and-techniques)
 5. [Key references](#key-references)
-6. [Anticipated results](#anticipated-results)
-7. [Demo](#demo)
-8. [Installation](#installation)
-9. [Reproducing this project](#repro)
-10. [Guidance](#guide)
+6. [Results](#results)
+7. [Limitations](#limitations)
+8. [Demo](#demo)
+9. [Installation](#installation)
+10. [Reproducing this project](#repro)
+11. [Guidance](#guide)
 
 <a name="main-goal"></a>
 
@@ -47,7 +41,7 @@ Build a reliable binary classification pipeline that identifies whether heart so
 ## Dataset
 
 - **Primary dataset:** [PhysioNet/CinC Challenge 2016 training sets (PhysioBank archive)](https://archive.physionet.org/physiobank/database/challenge/2016/)
-- **Number of samples:** ~3,126 recordings in the released training set, plus private held-out test recordings.
+- **Number of samples:** PhysioNet 2016 training data; after preprocessing and manifesting we run 5-fold CV on **N = 3,541** recordings (see [`results.md`](results.md)).
 - **Classes/annotations:** `Normal`, `Abnormal`, and `Unsure` for ambiguous cases.
 - **Dimensionality:** 1D single-channel time-series data.
 - **Modality and format:** PCG (heart sound) recordings stored as `.wav` audio.
@@ -73,33 +67,15 @@ Build a reliable binary classification pipeline that identifies whether heart so
 4. [Spectrogram-Based Heart Sound Signal Classification](https://pmc.ncbi.nlm.nih.gov/articles/PMC10294824/)
 5. [CinC Heart Sound Classification Repository](https://github.com/prasadm0re/Heart-Sound-Classification-CinC)
 
-<a name="anticipated-results"></a>
+<a name="results"></a>
 
-## Anticipated results
+## Results
 
-### Planned artifacts
+Artifacts include per-model metrics, ROC/PR plots, confusion matrices, failure-case CSVs, LaTeX snippets under `outputs/eval/writeup/`, and checkpoints under `outputs/eval/kfold5_cnn_mel/`. Full tables, per-fold stability, confusion matrices, and discussion are in **[`results.md`](results.md)**.
 
-- Trained classifier for **Normal** vs **Abnormal** PCG recordings.
-- Performance report with confusion matrix, accuracy, F1-score, sensitivity, specificity, and AUC-ROC.
-- Visual comparisons of raw vs filtered waveforms.
-- Diagnostic spectrograms highlighting characteristic pathological patterns.
+**Headline (stratified 5-fold CV, pooled out-of-fold metrics):** best overall configuration is **Random Forest + MFCC** (accuracy **0.898**, F1 **0.937**, AUC-ROC **0.957**). **CNN + log-mel** reaches accuracy **0.794**, F1 **0.848**, AUC-ROC **0.937**, with higher specificity and lower recall than RF+MFCC—see `results.md` for the trade-off summary.
 
-### Mock quantitative results (illustrative)
-
-| Metric | Target behavior | Example value |
-| :--- | :--- | :--- |
-| Model accuracy | High overall correctness | 94.5% |
-| Sensitivity (recall) | Capture pathological cases | 92.0% |
-| Specificity | Correctly identify healthy subjects | 96.0% |
-| F1-score | Balance precision and recall | 0.93 |
-| AUC-ROC | High discriminative power | 0.97 |
-
-### Example confusion matrix (illustrative)
-
-| | Predicted: Normal | Predicted: Abnormal |
-| :--- | :--- | :--- |
-| Actual: Normal | 480 (True Negative) | 20 (False Positive) |
-| Actual: Abnormal | 35 (False Negative) | 465 (True Positive) |
+<a name="limitations"></a>
 
 ## Limitations
 
@@ -110,51 +86,59 @@ Build a reliable binary classification pipeline that identifies whether heart so
 
 <a name="demo"></a>
 
-## 1. Example demo
-
-Run the full preprocessing and feature-extraction pipeline (see [Reproduction](#repro)). Outputs land under `outputs/`.
 
 ### What to find where
 
-```bash
+```text
 repository
 ├── data/
-│   ├── training-a/              ## raw PhysioNet split (NOT committed)
-│   ├── training-b/ … f/
-│   └── manifest.csv             ## generated index of all recordings
+│   ├── training-a/ … training-f/   # raw PhysioNet splits (NOT committed)
+│   └── manifest.csv                  # generated index of recordings
+├── evaluate.py                       # evaluation harness (predictions or k-fold)
+├── scripts/
+│   ├── run_full_pipeline.py          # baselines + CNN + writeup + figures
+│   ├── run_final_kfold_writeup.py
+│   ├── train_cnn_kfold.py
+│   ├── finalize_writeup.py
+│   └── generate_proposal_figures.py
 ├── src/
-│   ├── run.py                   ## pipeline entry point
-│   ├── common/
-│   │   └── constants.py         ## all shared config values
-│   ├── data-loading/
-│   │   └── data_loader.py       ## loading, preprocessing, manifest building
-│   └── feature-extraction/
-│       └── feature_extraction.py ## mel-spectrogram + MFCC extraction
-├── outputs/
-│   ├── processed/               ## preprocessed .npy signal arrays (NOT committed)
-│   └── features/                ## spectrograms.npy, mfccs.npy, labels.npy
+│   ├── run.py                        # preprocessing + feature extraction
+│   ├── loader.py                     # feature loading / splits
+│   ├── metrics.py
+│   ├── common/constants.py
+│   ├── data-loading/data_loader.py
+│   ├── feature-extraction/feature_extraction.py
+│   └── models/
+│       ├── baseline/                 # RF / SVM baselines + training helpers
+│       ├── cnn/heart_cnn.py
+│       └── data/loader.py
+├── outputs/                          # generated (often gitignored); see Reproduction
+│   ├── features/                     # .npy feature tensors
+│   ├── eval/                         # k-fold metrics, plots, checkpoints
+│   └── figures/
+├── tests/                            # pytest
+├── results.md
 ├── README.md
 └── requirements.yml
 ```
 
 <a name="installation"></a>
 
-## 2. Installation
+## 1. Installation
 
 ```bash
-git clone $THISREPO
-cd $THISREPO
+git clone https://github.com/sfu-cmpt340/2026_1_project_18.git
+cd 2026_1_project_18
 pip install -r requirements.yml
 ```
 
 <a name="repro"></a>
 
-## 3. Reproduction
+## 2. Reproduction
 
 ### Getting the data
 
-1. Open the **PhysioBank archive index** for the 2016 challenge training data:
-   [https://archive.physionet.org/physiobank/database/challenge/2016/
+1. Open the **PhysioBank archive index** for the 2016 challenge training data: [PhysioNet 2016 challenge (archive)](https://archive.physionet.org/physiobank/database/challenge/2016/).
 2. Either:
    - Download **`training.zip`** (full training archive listed on that page) and unzip it, **or**
    - Download the contents of each of **`training-a/` … `training-f/`** from the same index (folders are linked on that page).
@@ -209,7 +193,7 @@ Use GPU if available (PyTorch picks CUDA automatically for the CNN step). SVM on
 
 <a name="guide"></a>
 
-## 4. Guidance
+## 3. Guidance
 
 - Use [git](https://git-scm.com/book/en/v2)
   - Do NOT use history re-editing (rebase)
