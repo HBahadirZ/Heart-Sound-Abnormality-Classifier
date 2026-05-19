@@ -15,10 +15,10 @@ metrics suite with plots.  Supports two modes:
 
   Mode B – Run k-fold cross-validation with a model
   --------------------------------------------------
-      python evaluate.py --model cnn --feature mel --kfold 5
+      python evaluate.py --model rf --feature mel --kfold 5
 
-      Trains from scratch using the k-fold protocol so results
-      are self-contained and reproducible.
+      Trains sklearn baselines inside each stratified fold. For CNN training and
+      k-fold CNN metrics use: python scripts/train_cnn_kfold.py
 
 All outputs land in  outputs/eval/<run_name>/
 """

@@ -1,207 +1,203 @@
-# SFU CMPT 340 — PCG-Based Heart Sound Abnormality Classifier (HSAC)
+# Heart Sound Abnormality Classifier (HSAC)
 
-This project develops an automated classifier to distinguish normal heart sounds from pathological murmurs using phonocardiogram (PCG) recordings, signal processing, and machine learning.
+**Binary classification of phonocardiogram (PCG) recordings:** **Normal** vs **Abnormal** (pathological murmurs). This repository is an end-to-end Python pipeline—from raw `.wav` preprocessing and time–frequency features, through classical ML and CNN baselines, to stratified **k-fold** evaluation with full metrics and plots.
 
-## Important Links
+> **Disclaimer:** Educational / research codebase only. Not a medical device and not intended for clinical decision-making without validation and oversight.
 
-| [Timesheet](https://1sfu-my.sharepoint.com/:x:/g/personal/hamarneh_sfu_ca/IQAf5ZyAdCZVR5Qvt-N6tot6Aaj4Z_sQsbVnc014Ll7MzPs) | [Slack channel](https://app.slack.com/client/T0A6GEB0UGP/C0A9M1X467N) | [Project report](https://www.overleaf.com/project/69a21e4f67f9d59317cd539f) |
-| -------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------- | --------------------------------------------------------------------------- |
+---
 
+## Table of contents
 
-## Table of Contents
+- [What you get](#what-you-get)
+- [How it works](#how-it-works)
+- [Repository layout](#repository-layout)
+- [Dataset](#dataset)
+- [Installation](#installation)
+- [Quick start](#quick-start)
+- [Full reproduction](#full-reproduction)
+- [Evaluation & labels](#evaluation--labels)
+- [Results](#results)
+- [Tests](#tests)
+- [References](#references)
 
-1. [Main goal](#main-goal)
-2. [Why we chose this project](#why-we-chose-this-project)
-3. [Dataset](#dataset)
-4. [Methods and techniques](#methods-and-techniques)
-5. [Key references](#key-references)
-6. [Results](#results)
-7. [Limitations](#limitations)
-8. [Demo](#demo)
-9. [Installation](#installation)
-10. [Reproducing this project](#repro)
-11. [Guidance](#guide)
+---
 
-<a name="main-goal"></a>
+## What you get
 
-## Main goal
+- **Preprocessing:** DC removal, Butterworth band-pass (25–400 Hz), amplitude normalization, manifest generation.
+- **Features:** Log-mel spectrograms for CNN/sklearn (2D tensors) and **MFCC** features for classical models.
+- **Models:** Random Forest, SVM (RBF), Logistic Regression (via [`evaluate.py`](evaluate.py)); 2D CNN on log-mel via [`scripts/train_cnn_kfold.py`](scripts/train_cnn_kfold.py).
+- **Evaluation:** Stratified k-fold CV, pooled out-of-fold metrics, ROC/PR curves, confusion matrices, failure-case exports (written under [`outputs/eval/`](outputs/eval/)—regenerated locally, not committed).
 
-Build a reliable binary classification pipeline that identifies whether heart sound recordings are **Normal** or **Abnormal**.
+---
 
-<a name="why-we-chose-this-project"></a>
+## How it works
 
-## Why we chose this project
+1. Place PhysioNet 2016 **training** WAVs under `data/training-*` (see [Dataset](#dataset)).
+2. Run [`src/run.py`](src/run.py) to preprocess all recordings and write **log-mel** and **MFCC** tensors to `outputs/features/`.
+3. Run sklearn baselines with [`evaluate.py`](evaluate.py), or the CNN with [`scripts/train_cnn_kfold.py`](scripts/train_cnn_kfold.py), or regenerate everything via [`scripts/run_full_pipeline.py`](scripts/run_full_pipeline.py).
 
-- **Medical impact:** Heart disease remains a major global health concern, and earlier detection can improve outcomes.
-- **Clinical utility:** Computer-aided diagnostics can support physicians in screening and decision making.
-- **Applied learning:** The project connects CMPT 340 signal processing concepts to a practical end-to-end system.
+Sampling rate is **2000 Hz**, single-channel PCG waveforms ([PhysioNet CinC 2016](https://archive.physionet.org/physiobank/database/challenge/2016/) training splits).
 
-<a name="dataset"></a>
+---
+
+## Repository layout
+
+```text
+.
+├── data/                    # YOU provide training-a … training-f (see .gitignore)
+├── evaluate.py              # Metrics + k-fold for sklearn models; prediction .npz mode
+├── results.md               # Written results summary & discussion
+├── requirements.txt          # Pip dependencies (one package per line)
+├── scripts/                 # One-shot pipeline, CNN k-fold, figures, LaTeX write-up helpers
+├── src/
+│   ├── run.py               # Entry: preprocessing + feature extraction
+│   ├── loader.py           # Feature loading & stratified splits (seed-controlled)
+│   ├── metrics.py
+│   ├── common/constants.py
+│   ├── data-loading/        # WAV I/O, filtering, manifest
+│   ├── feature-extraction/  # Log-mel + MFCC
+│   └── models/
+│       ├── baseline/        # Classical models + training helpers
+│       └── cnn/           # CNN definition
+├── tests/                   # pytest
+└── outputs/                 # Generated when you run the pipeline (gitignored)
+```
+
+---
 
 ## Dataset
 
-- **Primary dataset:** [PhysioNet/CinC Challenge 2016 training sets (PhysioBank archive)](https://archive.physionet.org/physiobank/database/challenge/2016/)
-- **Number of samples:** PhysioNet 2016 training data; after preprocessing and manifesting we run 5-fold CV on **N = 3,541** recordings (see [`results.md`](results.md)).
-- **Classes/annotations:** `Normal`, `Abnormal`, and `Unsure` for ambiguous cases.
-- **Dimensionality:** 1D single-channel time-series data.
-- **Modality and format:** PCG (heart sound) recordings stored as `.wav` audio.
-- **Sampling rate:** 2000 Hz.
-- **What is measured:** Heart sounds from chest auscultation at mitral, tricuspid, aortic, and pulmonic positions.
-
-<a name="methods-and-techniques"></a>
-
-## Methods and techniques
-
-- **Signal preprocessing:** Butterworth band-pass filtering and amplitude normalization.
-- **Feature extraction:** Spectrograms and Mel-Frequency Cepstral Coefficients (MFCCs).
-- **Modeling:** 2D CNNs trained on time-frequency representations.
-- **Baselines:** SVM and Random Forest for comparison against CNN performance.
-
-<a name="key-references"></a>
-
-## Key references
-
-1. [PhysioNet 2016 Challenge Paper](https://moody-challenge.physionet.org/2016/papers/challenge2016.pdf)
-2. [Attention-Based CNNs for Heart Sound Classification](https://www.frontiersin.org/journals/physiology/articles/10.3389/fphys.2025.1596150/full)
-3. [Reference Implementation (Colab/PhysioNet 2016)](https://github.com/18D070001/Heart_sound_classification)
-4. [Spectrogram-Based Heart Sound Signal Classification](https://pmc.ncbi.nlm.nih.gov/articles/PMC10294824/)
-5. [CinC Heart Sound Classification Repository](https://github.com/prasadm0re/Heart-Sound-Classification-CinC)
-
-<a name="results"></a>
-
-## Results
-
-Artifacts include per-model metrics, ROC/PR plots, confusion matrices, failure-case CSVs, LaTeX snippets under `outputs/eval/writeup/`, and checkpoints under `outputs/eval/kfold5_cnn_mel/`. Full tables, per-fold stability, confusion matrices, and discussion are in **[`results.md`](results.md)**.
-
-**Headline (stratified 5-fold CV, pooled out-of-fold metrics):** best overall configuration is **Random Forest + MFCC** (accuracy **0.898**, F1 **0.937**, AUC-ROC **0.957**). **CNN + log-mel** reaches accuracy **0.794**, F1 **0.848**, AUC-ROC **0.937**, with higher specificity and lower recall than RF+MFCC—see `results.md` for the trade-off summary.
-
-<a name="limitations"></a>
-
-## Limitations
-
-- **Data variability:** Recording quality and acquisition equipment differ across samples.
-- **Environmental noise:** Hospital and ambient sounds can reduce preprocessing effectiveness.
-- **Safety scope:** This is a decision-support tool, not a replacement for a cardiologist.
-- **Generalization risk:** Performance may not transfer to unseen institutions/devices without adaptation.
-
-<a name="demo"></a>
-
-
-### What to find where
+- **Source:** [PhysioNet / Computing in Cardiology Challenge 2016 training data](https://archive.physionet.org/physiobank/database/challenge/2016/) (mirror / index linked there).
+- **Layout:** Six folders **`training-a` … `training-f`**, each with `REFERENCE.csv` and `.wav` files, placed **directly** under **`data/`**:
 
 ```text
-repository
-├── data/
-│   ├── training-a/ … training-f/   # raw PhysioNet splits (NOT committed)
-│   └── manifest.csv                  # generated index of recordings
-├── evaluate.py                       # evaluation harness (predictions or k-fold)
-├── scripts/
-│   ├── run_full_pipeline.py          # baselines + CNN + writeup + figures
-│   ├── run_final_kfold_writeup.py
-│   ├── train_cnn_kfold.py
-│   ├── finalize_writeup.py
-│   └── generate_proposal_figures.py
-├── src/
-│   ├── run.py                        # preprocessing + feature extraction
-│   ├── loader.py                     # feature loading / splits
-│   ├── metrics.py
-│   ├── common/constants.py
-│   ├── data-loading/data_loader.py
-│   ├── feature-extraction/feature_extraction.py
-│   └── models/
-│       ├── baseline/                 # RF / SVM baselines + training helpers
-│       ├── cnn/heart_cnn.py
-│       └── data/loader.py
-├── outputs/                          # generated (often gitignored); see Reproduction
-│   ├── features/                     # .npy feature tensors
-│   ├── eval/                         # k-fold metrics, plots, checkpoints
-│   └── figures/
-├── tests/                            # pytest
-├── results.md
-├── README.md
-└── requirements.yml
+data/
+  training-a/   REFERENCE.csv   *.wav
+  training-b/
+  ...
+  training-f/
 ```
 
-<a name="installation"></a>
+Download **`training.zip`** from the archive page and unzip it, or fetch each `training-*` folder. If the zip creates a subdirectory, move the six `training-*` folders so they sit directly under `data/` as above.
 
-## 1. Installation
+**Labels** in `REFERENCE.csv` encode **Normal**, **Abnormal**, and optionally **Unsure**. **Unsure** rows are excluded from supervised training/evaluation.
+
+After preprocessing + feature extraction, the reported experiments use **N = 3,541** usable recordings under stratified **5-fold** CV ([`results.md`](results.md)).
+
+---
+
+## Installation
+
+Requires **Python 3.10+** recommended (3.9 may work depending on wheels for PyTorch).
 
 ```bash
-git clone https://github.com/sfu-cmpt340/2026_1_project_18.git
-cd 2026_1_project_18
-pip install -r requirements.yml
+git clone https://github.com/HBahadirZ/Heart-Sound-Abnormality-Classifier.git
+cd Heart-Sound-Abnormality-Classifier
+python -m venv .venv
+# Windows: .venv\Scripts\activate
+# macOS/Linux: source .venv/bin/activate
+pip install -r requirements.txt
 ```
 
-<a name="repro"></a>
+**GPU:** PyTorch will use CUDA automatically when installed with a CUDA build and a compatible GPU is present. Classical models (`sklearn`) are CPU-focused; CNN training benefits from GPU.
 
-## 2. Reproduction
+---
 
-### Getting the data
+## Quick start
 
-1. Open the **PhysioBank archive index** for the 2016 challenge training data: [PhysioNet 2016 challenge (archive)](https://archive.physionet.org/physiobank/database/challenge/2016/).
-2. Either:
-   - Download **`training.zip`** (full training archive listed on that page) and unzip it, **or**
-   - Download the contents of each of **`training-a/` … `training-f/`** from the same index (folders are linked on that page).
-3. Place the six split folders directly under `data/` so the layout looks like:
-
-```
-data/
-  training-a/   REFERENCE.csv   a0001.wav …
-  training-b/   REFERENCE.csv   b0001.wav …
-  training-c/   REFERENCE.csv   c0001.wav …
-  training-d/   REFERENCE.csv   d0001.wav …
-  training-e/   REFERENCE.csv   e00001.wav …
-  training-f/   REFERENCE.csv   f0001.wav …
-```
-
-If `training.zip` unpacks into a single subdirectory, move the `training-*` folders so they sit **directly** under `data/` as above.
-
-
-### Running the pipeline
+**1 — Preprocess and extract features** (writes `data/manifest.csv` and `outputs/features/*.npy`):
 
 ```bash
 python src/run.py
 ```
 
-This runs two stages:
+**2 — Baselines (example: 5-fold RF on MFCC):**
 
-- **Stage 1** – preprocesses every `.wav` (DC removal, 25–400 Hz band-pass filter, normalisation), caches signals as `.npy` files, and writes `data/manifest.csv`
-- **Stage 2** – extracts log-mel spectrograms `(N, 1, 128, 313)` and MFCCs `(N, 40, 313)` and saves them to `outputs/features/`
+```bash
+python evaluate.py --model rf --feature mfcc --kfold 5
+```
 
-Output will be saved in `outputs/`.
+Outputs land in a timestamped directory under `outputs/eval/` unless you pass `--outdir`.
 
-### Final results (proposal-aligned)
+**CNN** training is **not** wired into `evaluate.py` k-fold (`--model cnn` raises—use the script):
 
-After `outputs/features/` exists, you can reproduce **baselines, CNN, metrics plots, Overleaf snippets, and proposal figures** in one shot:
+```bash
+python scripts/train_cnn_kfold.py
+```
+
+---
+
+## Full reproduction
+
+After `outputs/features/` exists:
 
 ```bash
 python scripts/run_full_pipeline.py
 ```
 
-Or step by step:
+Or step-by-step:
 
 ```bash
-python scripts/run_final_kfold_writeup.py    # RF/SVM × mel/MFCC, 5-fold; writes outputs/eval/kfold5_* and outputs/eval/writeup/
-python scripts/train_cnn_kfold.py            # CNN 5-fold on log-mel; checkpoints in outputs/eval/kfold5_cnn_mel/
-python scripts/finalize_writeup.py           # Merges CNN row → cv_baselines_table_full.tex + paragraph_full
-python scripts/generate_proposal_figures.py # Raw vs filtered waveforms + spectrograms → outputs/figures/
+python scripts/run_final_kfold_writeup.py   # RF/SVM × mel/MFCC; k-fold artifacts + write-up snippets
+python scripts/train_cnn_kfold.py           # CNN k-fold checkpoints + metrics
+python scripts/finalize_writeup.py            # Merge CNN stats into LaTeX/JSON summaries
+python scripts/generate_proposal_figures.py   # Waveform / spectrogram figures → outputs/figures/
 ```
 
-**Trained models:** fold checkpoints `outputs/eval/kfold5_cnn_mel/cnn_fold*.pt`. **Numbers for the report:** `outputs/eval/writeup/cv_baselines_table_full.tex` (or `cv_baselines_summary_full.json`). **Qualitative figures:** `outputs/figures/proposal_raw_vs_filtered.png`, `proposal_spectrograms.png`.
+Typical artifact locations (after a full run):
 
-Use GPU if available (PyTorch picks CUDA automatically for the CNN step). SVM on full mel features can be slow on CPU; reduce `--k` only for debugging.
+- **CNN checkpoints:** `outputs/eval/kfold5_cnn_mel/cnn_fold*.pt`
+- **Tables / summaries:** `outputs/eval/writeup/cv_baselines_table_full.tex`, `cv_baselines_summary_full.json`
+- **Figures:** `outputs/figures/proposal_raw_vs_filtered.png`, `proposal_spectrograms.png`
 
-<a name="guide"></a>
+SVM on flattened mel features can be slow on CPU; use `--kfold` sparingly when debugging.
 
-## 3. Guidance
+---
 
-- Use [git](https://git-scm.com/book/en/v2)
-  - Do NOT use history re-editing (rebase)
-  - Commit messages should be informative:
-    - No: 'this should fix it', 'bump' commit messages
-    - Yes: 'Resolve invalid API call in updating X'
-  - Do NOT include IDE folders (.idea), or hidden files. Update your .gitignore where needed.
-  - Do NOT use the repository to upload data
-- Use [VSCode](https://code.visualstudio.com/) or a similarly powerful IDE
-- Use [Copilot for free](https://dev.to/twizelissa/how-to-enable-github-copilot-for-free-as-student-4kal)
-- Sign up for [GitHub Education](https://education.github.com/)
+## Evaluation & labels
+
+- **Stored label convention** in tensors: **`1` = Normal**, **`−1` = Abnormal** (see [`src/common/constants.py`](src/common/constants.py)).
+- Metrics treat **Abnormal (−1) as the positive class**—so **recall/sensitivity** is “fraction of abnormal cases caught,” which aligns with screening-style priorities.
+- **Primary protocol:** stratified **5-fold** cross-validation, **fixed random seed (42)** in [`src/loader.py`](src/loader.py), class balance preserved per fold.
+
+For prediction-from-file evaluation:
+
+```bash
+python evaluate.py --preds path/to/predictions.npz
+```
+
+The `.npz` must contain **`y_true`**, **`y_pred`**, and optionally **`y_prob`** (probability of abnormal), all shape `(N,)`.
+
+---
+
+## Results
+
+Headline pooled **5-fold** metrics (detail, per-fold tables, and commentary in **[`results.md`](results.md)**):
+
+| Model | Features | Accuracy | F1 | AUC-ROC |
+| :--- | :--- | :---: | :---: | :---: |
+| **Random Forest** | **MFCC** | **0.898** | **0.937** | **0.957** |
+| CNN | Log-mel | 0.794 | 0.848 | 0.937 |
+
+CNN vs RF exhibits a precision/recall trade-off; see **`results.md`** for discussion and limitations.
+
+---
+
+## Tests
+
+```bash
+pytest
+```
+
+[`pytest.ini`](pytest.ini) sets `pythonpath` so `data_loader` imports resolve. Tests use synthetic tiny datasets under `tmp_path`; integration-style tests marked for real PhysioNet data are optional.
+
+---
+
+## References
+
+1. [PhysioNet 2016 Challenge paper (PDF)](https://moody-challenge.physionet.org/2016/papers/challenge2016.pdf)
+2. [Attention-based CNN survey example (Frontiers)](https://www.frontiersin.org/journals/physiology/articles/10.3389/fphys.2025.1596150/full)
+3. [Reference Colab-style implementation](https://github.com/18D070001/Heart_sound_classification)
+4. [Spectrogram-based heart sound classification (PMC)](https://pmc.ncbi.nlm.nih.gov/articles/PMC10294824/)
+5. [Related CinC heart-sound repo](https://github.com/prasadm0re/Heart-Sound-Classification-CinC)
