@@ -22,7 +22,7 @@ def tiny_training_dir(tmp_path: Path) -> Path:
     wav_path = split_dir / "x0001.wav"
     sf.write(str(wav_path), tone, sr, subtype="PCM_16")
 
-    (split_dir / "REFERENCE.csv").write_text("x0001,1\n", encoding="utf-8")
+    (split_dir / "REFERENCE.csv").write_text("x0001,-1\n", encoding="utf-8")
     return tmp_path
 
 

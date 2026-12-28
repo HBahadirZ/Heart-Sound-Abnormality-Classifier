@@ -44,15 +44,15 @@ def _class_weights(y: torch.Tensor, device: torch.device) -> torch.Tensor:
 
 
 def _labels_to_torch(labels: np.ndarray) -> np.ndarray:
-    """Map PhysioNet {-1,1} -> {1,0} where torch 1 = abnormal."""
-    return (labels == -1).astype(np.int64)
+    """Map PhysioNet {-1,1} -> {0,1} where torch 1 = abnormal."""
+    return (labels == 1).astype(np.int64)
 
 
 def _preds_to_physio(y_cls: np.ndarray) -> np.ndarray:
-    """Map argmax class 0=normal (+1), 1=abnormal (-1)."""
+    """Map argmax class 0=normal (-1), 1=abnormal (+1)."""
     out = np.empty_like(y_cls, dtype=np.int8)
-    out[y_cls == 0] = 1
-    out[y_cls == 1] = -1
+    out[y_cls == 0] = -1
+    out[y_cls == 1] = 1
     return out
 
 
@@ -179,7 +179,7 @@ def main() -> None:
             prob = F.softmax(logits_va, dim=1)[:, 1].cpu().numpy()
             pred_cls = logits_va.argmax(dim=1).cpu().numpy()
         y_pred_phys = _preds_to_physio(pred_cls)
-        y_va_phys = np.where(y_va.numpy() == 1, -1, 1).astype(np.int8)
+        y_va_phys = np.where(y_va.numpy() == 1, 1, -1).astype(np.int8)
 
         m = compute_metrics(y_va_phys, y_pred_phys, prob)
         m["fold"] = fold + 1

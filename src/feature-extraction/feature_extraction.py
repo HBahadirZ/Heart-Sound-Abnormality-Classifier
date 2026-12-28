@@ -20,7 +20,7 @@ def extract_features():
     Outputs (saved to outputs/features/):
       mfccs.npy         – (N, 40, 313)    float32  for SVM / Random Forest
       spectrograms.npy  – (N, 1, 128, 313) float32  for CNN / sklearn (log-mel)
-      labels.npy        – (N,)            int8     1 = Normal, -1 = Abnormal, 0 = Unsure
+      labels.npy        – (N,)            int8     -1 = Normal, 1 = Abnormal, 0 = Unsure
       record_ids.npy    – (N,)            str      recording stem (same row order)
     """
     os.makedirs(f"{OUTPUT_DIR}/features", exist_ok=True)
@@ -62,7 +62,7 @@ def extract_features():
     np.save(f"{OUTPUT_DIR}/features/labels.npy",       np.array(labels,       dtype=np.int8))
     np.save(f"{OUTPUT_DIR}/features/record_ids.npy",   np.array(record_ids,   dtype=object))
 
-    print(f"Saved {len(labels)} samples: {labels.count(1)} normal, {labels.count(-1)} abnormal, {labels.count(0)} unsure")
+    print(f"Saved {len(labels)} samples: {labels.count(-1)} normal, {labels.count(1)} abnormal, {labels.count(0)} unsure")
 
 if __name__ == "__main__":
     extract_features()

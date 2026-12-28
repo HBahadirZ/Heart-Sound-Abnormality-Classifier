@@ -1,8 +1,17 @@
 # Results — PCG-Based Heart Sound Abnormality Classifier
 
+> **Status: provisional.** Two problems were found in the original run.
+>
+> 1. **The labels were swapped.** PhysioNet uses `1` = abnormal and `-1` = normal; the code had them the other way round. The numbers here are recalculated from the original predictions with the classes the right way round.
+> 2. **301 recordings were counted twice.** The run also read `data/validation`, which PhysioNet describes as a copy of training recordings. The same recording could be in both the training and the test fold, so the scores may be too high.
+>
+> Both are fixed in the code. The models still have to be trained again on the 3,240 unique recordings to get final numbers.
+
 ## Overview
 
-All models were evaluated using **stratified 5-fold cross-validation** on the full extracted PhysioNet 2016 dataset (**N = 3,541 recordings**). Pooled out-of-fold predictions were used to compute every metric, so each recording is scored exactly once. The positive class is **Abnormal (−1)**.
+All models were evaluated with **stratified 5-fold cross-validation** on 3,541 files (816 abnormal, 2,725 normal, including the 301 copies). Metrics use the pooled out-of-fold predictions. The positive class is **Abnormal (1)**, so sensitivity is the share of abnormal recordings that were caught.
+
+Where the original confusion matrix was not published, precision and F1 were recovered from the rounded scores and can be off by 0.002. Accuracy and AUC do not change when the classes are swapped.
 
 ---
 
@@ -10,61 +19,59 @@ All models were evaluated using **stratified 5-fold cross-validation** on the fu
 
 | Model | Features | Accuracy | Precision | Sensitivity | Specificity | F1 | AUC-ROC |
 | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
-| Random Forest | Log-mel | 0.881 | 0.877 | 0.983 | 0.542 | 0.927 | 0.941 |
-| **Random Forest** | **MFCC** | **0.898** | **0.895** | **0.983** | **0.615** | **0.937** | **0.957** |
-| SVM (RBF) | Log-mel | 0.719 | 0.937 | 0.681 | 0.847 | 0.789 | 0.814 |
-| SVM (RBF) | MFCC | 0.732 | 0.943 | 0.694 | 0.859 | 0.799 | 0.827 |
-| CNN | Log-mel | 0.794 | 0.978 | 0.749 | 0.945 | 0.848 | 0.937 |
+| Random Forest | Log-mel | 0.881 | 0.905 | 0.542 | 0.983 | 0.678 | 0.941 |
+| Random Forest | MFCC | 0.898 | 0.916 | 0.615 | 0.983 | 0.736 | 0.957 |
+| SVM (RBF) | Log-mel | 0.719 | 0.443 | 0.847 | 0.681 | 0.582 | 0.814 |
+| SVM (RBF) | MFCC | 0.732 | 0.457 | 0.859 | 0.694 | 0.596 | 0.827 |
+| CNN | Log-mel | 0.794 | 0.530 | 0.945 | 0.749 | 0.679 | 0.937 |
 
-> **Best overall configuration:** Random Forest + MFCC (AUC = 0.957, F1 = 0.937).
+Random Forest + MFCC has the highest accuracy, F1 and AUC. The CNN has the highest sensitivity, which matters more for screening.
 
 ---
 
 ## Per-Fold Stability
 
-### Random Forest — MFCC (best model)
+### Random Forest — MFCC
 
-| Fold | Accuracy | Precision | Recall | Specificity | F1 | AUC |
+| Fold | Accuracy | Precision | Sensitivity | Specificity | F1 | AUC |
 | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| 1 | 0.897 | 0.891 | 0.987 | 0.598 | 0.937 | 0.959 |
-| 2 | 0.903 | 0.902 | 0.980 | 0.644 | 0.939 | 0.960 |
-| 3 | 0.896 | 0.891 | 0.985 | 0.595 | 0.936 | 0.961 |
-| 4 | 0.904 | 0.906 | 0.976 | 0.663 | 0.940 | 0.955 |
-| 5 | 0.893 | 0.886 | 0.987 | 0.577 | 0.934 | 0.954 |
-
-All five folds agree closely (F1 range 0.934–0.940, AUC range 0.954–0.961), indicating stable generalization with no sign of a single lucky split.
+| 1 | 0.897 | 0.933 | 0.598 | 0.987 | 0.729 | 0.959 |
+| 2 | 0.903 | 0.905 | 0.644 | 0.980 | 0.753 | 0.960 |
+| 3 | 0.896 | 0.924 | 0.595 | 0.985 | 0.724 | 0.961 |
+| 4 | 0.904 | 0.893 | 0.663 | 0.976 | 0.761 | 0.955 |
+| 5 | 0.893 | 0.931 | 0.577 | 0.987 | 0.712 | 0.954 |
 
 ### CNN — Log-mel
 
-| Fold | Accuracy | Precision | Recall | Specificity | F1 | AUC |
+| Fold | Accuracy | Precision | Sensitivity | Specificity | F1 | AUC |
 | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| 1 | 0.759 | 0.995 | 0.690 | 0.988 | 0.815 | 0.930 |
-| 2 | 0.795 | 0.985 | 0.745 | 0.963 | 0.849 | 0.944 |
-| 3 | 0.777 | 0.992 | 0.716 | 0.982 | 0.832 | 0.951 |
-| 4 | 0.842 | 0.945 | 0.844 | 0.834 | 0.892 | 0.933 |
-| 5 | 0.797 | 0.983 | 0.749 | 0.957 | 0.850 | 0.946 |
+| 1 | 0.759 | 0.489 | 0.988 | 0.690 | 0.654 | 0.930 |
+| 2 | 0.795 | 0.531 | 0.963 | 0.745 | 0.685 | 0.944 |
+| 3 | 0.777 | 0.509 | 0.982 | 0.716 | 0.670 | 0.951 |
+| 4 | 0.842 | 0.615 | 0.834 | 0.844 | 0.708 | 0.933 |
+| 5 | 0.797 | 0.533 | 0.957 | 0.749 | 0.685 | 0.946 |
 
-CNN folds show slightly more variance (F1 range 0.815–0.892), partly because the small model can overfit different class-balance splits.
+The CNN varies more between folds: its sensitivity ranges from 0.834 to 0.988. Its checkpoint for each fold was also chosen by AUC on that same fold, which favours the CNN slightly.
 
 ---
 
-## Confusion Matrices (Aggregated, Pooled Out-of-Fold)
+## Confusion Matrices (Pooled Out-of-Fold)
 
 ### Random Forest — MFCC
 
 | | Predicted Normal | Predicted Abnormal |
 | :--- | :---: | :---: |
-| **Actual Normal** | 502 (TN) | 314 (FP) |
-| **Actual Abnormal** | 46 (FN) | 2,679 (TP) |
+| **Actual Normal** | 2,679 (TN) | 46 (FP) |
+| **Actual Abnormal** | 314 (FN) | 502 (TP) |
 
 ### CNN — Log-mel
 
 | | Predicted Normal | Predicted Abnormal |
 | :--- | :---: | :---: |
-| **Actual Normal** | 771 (TN) | 45 (FP) |
-| **Actual Abnormal** | 685 (FN) | 2,040 (TP) |
+| **Actual Normal** | 2,040 (TN) | 685 (FP) |
+| **Actual Abnormal** | 45 (FN) | 771 (TP) |
 
-**Key trade-off:** Random Forest catches nearly all abnormal cases (recall 0.983) but over-predicts abnormal for healthy subjects (specificity 0.615). CNN is far more conservative — very few false positives (specificity 0.945) but misses more abnormal cases (recall 0.749).
+**Key trade-off:** the Random Forest raises few false alarms (specificity 0.983) but misses 314 of 816 abnormal recordings. The CNN misses only 45, but flags 685 normal recordings. The Random Forest's high AUC suggests that a lower decision threshold would catch more abnormal cases; this has not been tested.
 
 ---
 
@@ -95,54 +102,53 @@ These demonstrate the effect of the Butterworth 25–400 Hz band-pass filter on 
 
 ## Failure Analysis
 
-High-confidence misclassifications were exported for every model run (see `failure_cases.csv` in each `outputs/eval/kfold5_*/` directory). Below is a summary for the CNN and RF baselines.
+Confident mistakes from the original run, with the classes corrected. Each run also exports its own `failure_cases.csv`.
 
-### CNN — Log-mel: Top failure cases
-
-| Type | Record ID | Fold | P(Abnormal) |
-| :---: | :--- | :---: | :---: |
-| FP | a0214 | 4 | 0.962 |
-| FP | f0072 | 4 | 0.962 |
-| FP | a0060 | 4 | 0.885 |
-| FP | f0041 | 4 | 0.866 |
-| FP | f0050 | 3 | 0.843 |
-| FN | a0330 | 1 | 0.004 |
-| FN | a0309 | 2 | 0.005 |
-| FN | a0211 | 2 | 0.007 |
-| FN | a0337 | 1 | 0.010 |
-| FN | a0329 | 1 | 0.011 |
-
-### RF — Log-mel: Top failure cases
+### CNN — Log-mel
 
 | Type | Record ID | Fold | P(Abnormal) |
 | :---: | :--- | :---: | :---: |
-| FP | a0357 | 5 | 0.995 |
-| FP | a0060 | 4 | 0.955 |
-| FP | a0043 | 1 | 0.940 |
-| FP | a0322 | 5 | 0.920 |
-| FN | a0332 | 3 | 0.065 |
-| FN | a0351 | 2 | 0.135 |
-| FN | a0212 | 4 | 0.185 |
-| FN | a0385 | 5 | 0.185 |
+| FP | a0330 | 1 | 0.996 |
+| FP | a0309 | 2 | 0.995 |
+| FP | a0211 | 2 | 0.993 |
+| FP | a0337 | 1 | 0.990 |
+| FP | a0329 | 1 | 0.989 |
+| FN | a0214 | 4 | 0.038 |
+| FN | f0072 | 4 | 0.038 |
+| FN | a0060 | 4 | 0.115 |
+| FN | f0041 | 4 | 0.134 |
+| FN | f0050 | 3 | 0.157 |
 
-Record `a0060` appears as a high-confidence false positive in multiple models, suggesting it is a genuinely ambiguous or mislabeled recording.
+### RF — Log-mel
+
+| Type | Record ID | Fold | P(Abnormal) |
+| :---: | :--- | :---: | :---: |
+| FP | a0332 | 3 | 0.935 |
+| FP | a0351 | 2 | 0.865 |
+| FP | a0212 | 4 | 0.815 |
+| FP | a0385 | 5 | 0.815 |
+| FN | a0357 | 5 | 0.005 |
+| FN | a0060 | 4 | 0.045 |
+| FN | a0043 | 1 | 0.060 |
+| FN | a0322 | 5 | 0.080 |
+
+Record `a0060` is a confident false negative in both models, so it is worth listening to.
 
 ---
 
 ## Comparison to Proposal Targets
 
-| Metric | Proposal Target | Best Actual (RF + MFCC) | CNN (Log-mel) |
+| Metric | Proposal Target | RF + MFCC | CNN (Log-mel) |
 | :--- | :---: | :---: | :---: |
 | Accuracy | 94.5% | 89.8% | 79.4% |
-| Sensitivity (Recall) | 92.0% | 98.3% | 74.9% |
-| Specificity | 96.0% | 61.5% | 94.5% |
-| F1-Score | 0.93 | 0.937 | 0.848 |
+| Sensitivity (Recall) | 92.0% | 61.5% | **94.5%** |
+| Specificity | 96.0% | **98.3%** | 74.9% |
+| F1-Score | 0.93 | 0.736 | 0.679 |
 | AUC-ROC | 0.97 | 0.957 | 0.937 |
 
-- **F1 and AUC targets were met** by the RF + MFCC configuration (F1 = 0.937 vs target 0.93; AUC = 0.957 vs target 0.97).
-- **Sensitivity target exceeded** by Random Forest models (98.3% vs target 92.0%).
-- **Specificity target met** by CNN (94.5% vs target 96.0%) but not by Random Forest (61.5%).
-- **Accuracy fell short** for all models, largely due to the class imbalance (77% abnormal, 23% normal) which was not reflected in the illustrative proposal targets.
+Bold values meet the target. The CNN meets the sensitivity target and the Random Forest meets the specificity target. No model meets the accuracy, F1 or AUC target.
+
+The classes are imbalanced (23% abnormal, 77% normal), so accuracy alone says little: always answering "normal" would already score 77%.
 
 ---
 

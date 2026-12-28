@@ -38,7 +38,7 @@ def build_latex_table(rows: list[dict], n_samples: int, k: int) -> str:
     """Pooled OOF metrics; sensitivity column = recall on abnormal."""
     caption = (
         rf"\caption{{Stratified ${k}$-fold cross-validation on \textbf{{{n_samples}}} recordings "
-        rf"(PhysioNet 2016). Metrics use pooled out-of-fold predictions; abnormal ($-1$) is the "
+        rf"(PhysioNet 2016). Metrics use pooled out-of-fold predictions; abnormal ($1$) is the "
         rf"positive class, so \emph{{sensitivity}} is recall on abnormal.}}"
     )
     lines = [

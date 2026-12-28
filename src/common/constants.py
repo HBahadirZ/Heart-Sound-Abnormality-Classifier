@@ -8,8 +8,9 @@ MANIFEST_CSV: Path = DATASET_ROOT / "manifest.csv"
 SPLITS: list[str] = ["training-a", "training-b", "training-c", "training-d", "training-e", "training-f"]
 REFERENCE_FILENAME: str      = "REFERENCE.csv"
 
-LABEL_MAP= {1: "normal", -1: "abnormal", 0: "unsure"}
-LABEL_INT= {"normal": 1, "abnormal": -1, "unsure": 0}
+# PhysioNet/CinC 2016 convention: 1 = abnormal, -1 = normal
+LABEL_MAP= {1: "abnormal", -1: "normal", 0: "unsure"}
+LABEL_INT= {"normal": -1, "abnormal": 1, "unsure": 0}
 
 # Preprocessing – Butterworth band-pass filter
 LOWCUT_HZ:    float = 25.0

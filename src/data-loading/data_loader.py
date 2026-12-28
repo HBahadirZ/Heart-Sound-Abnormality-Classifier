@@ -45,8 +45,12 @@ def load_all_labels() -> dict[str, str]:
     return all_labels
 
 def discover_wav_files(root: Path = DATASET_ROOT) -> list[Path]:
-    """Return a sorted list of all .wav files under root."""
-    return sorted(root.rglob("*.wav"))
+    """Return a sorted list of the .wav files in the training splits under root.
+
+    PhysioNet's data/validation folder is skipped on purpose: it is a copy of
+    training recordings, so including it puts duplicates in different folds.
+    """
+    return sorted(wav for split in SPLITS for wav in (root / split).rglob("*.wav"))
 
 def load_audio(wav_path: Path) -> tuple[np.ndarray, int] | None:
     """Load a WAV file as a mono float32 array. Returns None on failure."""
