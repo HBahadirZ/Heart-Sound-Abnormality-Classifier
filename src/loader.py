@@ -85,7 +85,7 @@ def load_features(feature_dir=FEATURE_DIR, return_record_ids=False):
         record_ids = record_ids[valid]
 
     print(f"[loader] Loaded {len(labels)} samples  "
-          f"(Normal={np.sum(labels==1)}, Abnormal={np.sum(labels==-1)})")
+          f"(Normal={np.sum(labels==-1)}, Abnormal={np.sum(labels==1)})")
 
     if return_record_ids:
         return log_mels, mfccs, labels, np.asarray(record_ids, dtype=str)

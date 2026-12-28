@@ -25,7 +25,15 @@ def test_load_label_lookup_maps_ints(tmp_path: Path) -> None:
     ref = tmp_path / "REFERENCE.csv"
     ref.write_text("foo,1\nbar,-1\nbaz,0\n", encoding="utf-8")
     lut = dl.load_label_lookup(ref)
-    assert lut == {"foo": "normal", "bar": "abnormal", "baz": "unsure"}
+    assert lut == {"foo": "abnormal", "bar": "normal", "baz": "unsure"}
+
+
+def test_discover_skips_validation_copies(tiny_training_dir: Path) -> None:
+    val = tiny_training_dir / "validation"
+    val.mkdir()
+    shutil.copy(tiny_training_dir / "training-a" / "x0001.wav", val / "x0001.wav")
+    found = dl.discover_wav_files(tiny_training_dir)
+    assert found == [tiny_training_dir / "training-a" / "x0001.wav"]
 
 
 def test_preprocess_signal_finite_and_dc_removed() -> None:

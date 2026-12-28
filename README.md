@@ -83,7 +83,7 @@ Download **`training.zip`** from the archive page and unzip it, or fetch each `t
 
 **Labels** in `REFERENCE.csv` encode **Normal**, **Abnormal**, and optionally **Unsure**. **Unsure** rows are excluded from supervised training/evaluation.
 
-After preprocessing + feature extraction, the reported experiments use **N = 3,541** usable recordings under stratified **5-fold** CV ([`results.md`](results.md)).
+After preprocessing + feature extraction, there are **3,240** unique training recordings. The reported experiments used 3,541, because they also read the 301 copies in `data/validation` (see [`results.md`](results.md)). The code now skips that folder.
 
 ---
 
@@ -157,8 +157,8 @@ SVM on flattened mel features can be slow on CPU; use `--kfold` sparingly when d
 
 ## Evaluation & labels
 
-- **Stored label convention** in tensors: **`1` = Normal**, **`−1` = Abnormal** (see [`src/common/constants.py`](src/common/constants.py)).
-- Metrics treat **Abnormal (−1) as the positive class**—so **recall/sensitivity** is “fraction of abnormal cases caught,” which aligns with screening-style priorities.
+- **Stored label convention** in tensors: **`1` = Abnormal**, **`−1` = Normal**, as in PhysioNet's own files (see [`src/common/constants.py`](src/common/constants.py)).
+- Metrics treat **Abnormal (1) as the positive class**—so **recall/sensitivity** is “fraction of abnormal cases caught,” which aligns with screening-style priorities.
 - **Primary protocol:** stratified **5-fold** cross-validation, **fixed random seed (42)** in [`src/loader.py`](src/loader.py), class balance preserved per fold.
 
 For prediction-from-file evaluation:
@@ -173,14 +173,21 @@ The `.npz` must contain **`y_true`**, **`y_pred`**, and optionally **`y_prob`** 
 
 ## Results
 
-Headline pooled **5-fold** metrics (detail, per-fold tables, and commentary in **[`results.md`](results.md)**):
+> **Status: provisional.** Two problems were found in the original run.
+>
+> 1. **The labels were swapped.** PhysioNet uses `1` = abnormal and `-1` = normal; the code had them the other way round. The numbers here are recalculated from the original predictions with the classes the right way round.
+> 2. **301 recordings were counted twice.** The run also read `data/validation`, which PhysioNet describes as a copy of training recordings. The same recording could be in both the training and the test fold, so the scores may be too high.
+>
+> Both are fixed in the code. The models still have to be trained again on the 3,240 unique recordings to get final numbers.
 
-| Model | Features | Accuracy | F1 | AUC-ROC |
-| :--- | :--- | :---: | :---: | :---: |
-| **Random Forest** | **MFCC** | **0.898** | **0.937** | **0.957** |
-| CNN | Log-mel | 0.794 | 0.848 | 0.937 |
+Pooled **5-fold** metrics (per-fold tables and discussion in **[`results.md`](results.md)**):
 
-CNN vs RF exhibits a precision/recall trade-off; see **`results.md`** for discussion and limitations.
+| Model | Features | Accuracy | Sensitivity | Specificity | F1 | AUC-ROC |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: |
+| Random Forest | MFCC | 0.898 | 0.615 | 0.983 | 0.736 | 0.957 |
+| CNN | Log-mel | 0.794 | 0.945 | 0.749 | 0.679 | 0.937 |
+
+The Random Forest has the highest accuracy and AUC but misses 38% of abnormal recordings at its default threshold. The CNN misses under 6%, at the cost of more false alarms.
 
 ---
 

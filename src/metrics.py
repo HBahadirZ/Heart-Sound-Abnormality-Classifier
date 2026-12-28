@@ -6,10 +6,10 @@ and return every metric requested in the project proposal, plus publication-read
 plots (confusion matrix heatmap, ROC curve, precision-recall curve).
 
 Label convention (PhysioNet 2016):
-    -1  →  Abnormal  (positive class)
-     1  →  Normal    (negative class)
+     1  →  Abnormal  (positive class)
+    -1  →  Normal    (negative class)
 
-All functions treat **Abnormal (-1) as the positive class** so that
+All functions treat **Abnormal (1) as the positive class** so that
 recall  = sensitivity = ability to catch pathological cases,
 which is the clinically important direction.
 """
@@ -46,7 +46,7 @@ def compute_metrics(y_true, y_pred, y_prob=None):
     y_pred : array-like of {-1, 1}
         Hard predictions.
     y_prob : array-like of float, optional
-        Predicted probability of the **positive class (Abnormal, -1)**.
+        Predicted probability of the **positive class (Abnormal, 1)**.
         Required for AUC computation.
 
     Returns
@@ -57,15 +57,13 @@ def compute_metrics(y_true, y_pred, y_prob=None):
     y_true = np.asarray(y_true)
     y_pred = np.asarray(y_pred)
 
-    # sklearn treats the higher label as positive by default.
-    # We want -1 (Abnormal) as positive, so set pos_label=-1.
-    pos = -1
+    pos = 1  # Abnormal
 
-    cm = confusion_matrix(y_true, y_pred, labels=[1, -1])
-    # cm layout with labels=[1, -1]:
-    #               pred 1    pred -1
-    #  true  1  [[  TN         FP  ],
-    #  true -1   [  FN         TP  ]]
+    cm = confusion_matrix(y_true, y_pred, labels=[-1, 1])
+    # cm layout with labels=[-1, 1]:
+    #               pred -1   pred 1
+    #  true -1  [[  TN         FP  ],
+    #  true  1   [  FN         TP  ]]
     tn, fp, fn, tp = cm.ravel()
 
     acc  = accuracy_score(y_true, y_pred)
@@ -85,7 +83,7 @@ def compute_metrics(y_true, y_pred, y_prob=None):
 
     if y_prob is not None:
         y_prob = np.asarray(y_prob)
-        # roc_auc_score expects P(positive).  Our positive is -1.
+        # roc_auc_score expects P(positive).  Our positive is 1 (Abnormal).
         auc = roc_auc_score((y_true == pos).astype(int), y_prob)
         results["auc"] = round(auc, 4)
 
@@ -109,8 +107,8 @@ def print_report(y_true, y_pred, y_prob=None):
     print(f"  TP={m['TP']}  FP={m['FP']}  FN={m['FN']}  TN={m['TN']}")
     print("=" * 50)
     # Also print sklearn's classification_report for convenience
-    target_names = ["Normal (1)", "Abnormal (-1)"]
-    print("\n" + classification_report(y_true, y_pred, labels=[1, -1],
+    target_names = ["Normal (-1)", "Abnormal (1)"]
+    print("\n" + classification_report(y_true, y_pred, labels=[-1, 1],
                                        target_names=target_names, zero_division=0))
     return m
 
@@ -121,11 +119,11 @@ def print_report(y_true, y_pred, y_prob=None):
 
 def plot_confusion_matrix(y_true, y_pred, save_path=None):
     """Plot and optionally save a confusion-matrix heatmap."""
-    cm = confusion_matrix(y_true, y_pred, labels=[1, -1])
+    cm = confusion_matrix(y_true, y_pred, labels=[-1, 1])
     fig, ax = plt.subplots(figsize=(5, 4))
     im = ax.imshow(cm, cmap="Blues")
-    ax.set_xticks([0, 1]); ax.set_xticklabels(["Normal (1)", "Abnormal (-1)"])
-    ax.set_yticks([0, 1]); ax.set_yticklabels(["Normal (1)", "Abnormal (-1)"])
+    ax.set_xticks([0, 1]); ax.set_xticklabels(["Normal (-1)", "Abnormal (1)"])
+    ax.set_yticks([0, 1]); ax.set_yticklabels(["Normal (-1)", "Abnormal (1)"])
     ax.set_xlabel("Predicted"); ax.set_ylabel("True")
     ax.set_title("Confusion Matrix")
 
@@ -151,9 +149,9 @@ def plot_roc_curve(y_true, y_prob, save_path=None):
     Parameters
     ----------
     y_prob : array-like
-        Predicted probability of Abnormal (-1).
+        Predicted probability of Abnormal (1).
     """
-    y_bin = (np.asarray(y_true) == -1).astype(int)
+    y_bin = (np.asarray(y_true) == 1).astype(int)
     fpr, tpr, _ = roc_curve(y_bin, y_prob)
     auc_val = roc_auc_score(y_bin, y_prob)
 
@@ -174,7 +172,7 @@ def plot_roc_curve(y_true, y_prob, save_path=None):
 
 def plot_precision_recall_curve(y_true, y_prob, save_path=None):
     """Plot Precision-Recall curve with AP annotation."""
-    y_bin = (np.asarray(y_true) == -1).astype(int)
+    y_bin = (np.asarray(y_true) == 1).astype(int)
     prec_arr, rec_arr, _ = precision_recall_curve(y_bin, y_prob)
     ap = average_precision_score(y_bin, y_prob)
 
@@ -215,11 +213,11 @@ if __name__ == "__main__":
     np.random.seed(42)
     # Simulate 200 samples with 30 % abnormal
     n = 200
-    y_true = np.random.choice([1, -1], size=n, p=[0.7, 0.3])
+    y_true = np.random.choice([-1, 1], size=n, p=[0.7, 0.3])
     # Noisy predictions
-    y_prob = np.where(y_true == -1,
+    y_prob = np.where(y_true == 1,
                       np.random.beta(5, 2, size=n),
                       np.random.beta(2, 5, size=n))
-    y_pred = np.where(y_prob >= 0.5, -1, 1)
+    y_pred = np.where(y_prob >= 0.5, 1, -1)
 
     generate_full_report(y_true, y_pred, y_prob, output_dir="outputs/eval_selftest")

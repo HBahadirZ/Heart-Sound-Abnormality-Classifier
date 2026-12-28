@@ -128,9 +128,9 @@ def _write_failure_cases_csv(path, y_true, y_pred, y_prob, fold_ids, record_ids,
     mistakes = []
     for i in range(len(y_true)):
         yt, yp = int(y_true[i]), int(y_pred[i])
-        if yt == 1 and yp == -1:
+        if yt == -1 and yp == 1:
             etype = "FP"
-        elif yt == -1 and yp == 1:
+        elif yt == 1 and yp == -1:
             etype = "FN"
         else:
             continue
@@ -201,8 +201,8 @@ class _SklearnWrapper:
 
     def predict_proba(self, X):
         proba = self.clf.predict_proba(X.reshape(len(X), -1))
-        # Return P(Abnormal = -1).  Class order depends on clf.classes_.
-        idx = list(self.clf.classes_).index(-1)
+        # Return P(Abnormal = 1).  Class order depends on clf.classes_.
+        idx = list(self.clf.classes_).index(1)
         return proba[:, idx]
 
 
